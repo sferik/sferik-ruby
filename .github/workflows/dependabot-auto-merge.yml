@@ -23,14 +23,15 @@ jobs:
     timeout-minutes: 5
     permissions:
       checks: read
-      contents: write
-      pull-requests: write
+      contents: read
+      pull-requests: read
       statuses: read
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       JOB: ${{ github.job }}
       MERGE_METHOD: rebase
+      MERGE_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN }}
       SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
     steps:
     - name: Merge if Dependabot made every commit, no update is major, and every check passed
@@ -81,4 +82,10 @@ jobs:
           echo "::notice::Every check passed, but the pull request needs an approving review. It merges once approved."
           exit 0
         fi
-        gh pr merge "$pr" "--$MERGE_METHOD" --match-head-commit "$SHA"
+        # The workflow's own token may not merge a change to .github/workflows, so the merge uses a personal
+        # access token with the repo and workflow scopes
+        if [ -z "$MERGE_TOKEN" ]; then
+          echo "::error::Can't merge: the DEPENDABOT_MERGE_TOKEN secret is not set"
+          exit 1
+        fi
+        GH_TOKEN=$MERGE_TOKEN gh pr merge "$pr" "--$MERGE_METHOD" --match-head-commit "$SHA"
