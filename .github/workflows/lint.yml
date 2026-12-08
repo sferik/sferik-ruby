@@ -2,7 +2,7 @@ name: linter
 # A tag is checked by push_gem.yml, which calls this workflow before it pushes the gem
 on:
   push:
-    branches: ["**"]
+    branches: ["**", "!dependabot/**"]
   pull_request:
   workflow_call:
 permissions:

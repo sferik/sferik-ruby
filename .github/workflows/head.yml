@@ -7,7 +7,7 @@
 name: ruby-head
 on:
   push:
-    branches: ["**"]
+    branches: ["**", "!dependabot/**"]
   pull_request:
   schedule:
     - cron: "23 7 * * *" # daily, 07:23 UTC
