@@ -5,7 +5,7 @@ name: dependabot auto-merge
 # requests. If the branch needs an approving review, the review starts it again.
 on:
   workflow_run:
-    workflows: [docs, linter, mutation tests, ruby-head, tests, type checker]
+    workflows: [docs, linter, mutation tests, tests, type checker]
     types: [completed]
   pull_request_review:
     types: [submitted]
